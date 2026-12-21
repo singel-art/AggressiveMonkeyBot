@@ -22,7 +22,7 @@ Les seuils ci-dessous sont une opérationnalisation de recherche, pas des consta
 
 - Pivot support : le plus bas d'une bougie est strictement inférieur aux plus bas des deux bougies précédentes et inférieur ou égal aux deux bougies suivantes. Pivot résistance : règle symétrique sur les plus hauts.
 - Le pivot est connu seulement à la clôture de la deuxième bougie suivante. À cette confirmation, créer une bande centrée sur le prix du pivot et de demi-largeur 0,10 × ATR(14) M1 calculé à la clôture de confirmation.
-- La bande est active pendant 1 440 bougies M1 au maximum. Elle est invalidée par une clôture au-delà de son bord opposé, augmentée d'un tampon de 0,10 × ATR(14) M1 connu à cette clôture.
+- La bande est active pendant 1 440 bougies M1 au maximum. Un support est invalidé par une clôture sous son bord inférieur moins 0,10 × ATR(14); une résistance par une clôture au-dessus de son bord supérieur plus 0,10 × ATR(14). L'ATR est connu à la clôture qui invalide.
 - Si plusieurs pivots créent des bandes qui se recouvrent, les fusionner seulement à partir du moment où le pivot confirmant le recouvrement devient connu; ne jamais réécrire les zones ou événements antérieurs.
 
 ### Supply/demand : base suivie d'un déplacement
@@ -30,7 +30,7 @@ Les seuils ci-dessous sont une opérationnalisation de recherche, pas des consta
 - Une base est une séquence contiguë de 1 à 5 bougies M1 dont l'étendue totale (plus haut moins plus bas) est au plus 1,0 × ATR(14) M1 mesuré juste avant la base.
 - La base est qualifiée uniquement si la bougie M1 immédiatement suivante clôture au-delà de la base et a une true range d'au moins 1,5 × le même ATR de référence.
 - Clôture au-dessus : zone demand; clôture au-dessous : zone supply. La zone reprend le plus bas et le plus haut de la base et n'existe qu'à la clôture de la bougie de déplacement.
-- Si plusieurs longueurs de base qualifient, retenir la plus longue. Une zone expire après 1 440 bougies M1 ou à sa première clôture d'invalidation au-delà du bord opposé avec un tampon de 0,10 × ATR(14).
+- Si plusieurs longueurs de base qualifient, retenir la plus longue. Une zone expire après 1 440 bougies M1. Une demande est invalidée par une clôture sous son bord inférieur moins 0,10 × ATR(14); une offre par une clôture au-dessus de son bord supérieur plus ce tampon.
 
 ### Biais de tendance
 
@@ -45,10 +45,10 @@ Les seuils ci-dessous sont une opérationnalisation de recherche, pas des consta
 
 ### Étape A — réaction au niveau
 
-Tester séparément S/R et S/D, puis rebond et cassure.
+Tester séparément S/R et S/D, puis rebond et cassure. Pour rendre l'approche reproductible, le support et la demande sont approchés depuis le dessus; la résistance et l'offre depuis le dessous. Le côté d'arrivée est enregistré.
 
-- **Rebond :** après la première entrée dans la bande depuis le côté attendu, succès si une clôture M1 atteint une distance de 0,50 × ATR(14) du bord touché avant une clôture au-delà du bord opposé avec tampon de 0,10 × ATR. Fenêtre maximale : 30 bougies après le contact.
-- **Cassure :** signal si une clôture M1 franchit le bord rencontré d'au moins 0,10 × ATR. Succès si, dans les 30 bougies suivantes, une clôture progresse de 0,50 × ATR dans le sens de la cassure avant qu'une clôture ne revienne dans la bande.
+- **Rebond :** après la première entrée dans la bande depuis le côté attendu, succès si une clôture M1 atteint une distance de 0,50 × ATR(14) vers l'extérieur de la bande, mesurée depuis le bord rencontré, avant une clôture de cassure au-delà du bord opposé avec tampon de 0,10 × ATR. Fenêtre maximale : 30 bougies après le contact.
+- **Cassure :** signal si une clôture M1 franchit le bord opposé au côté d'arrivée d'au moins 0,10 × ATR. Succès si, dans les 30 bougies suivantes, une clôture progresse de 0,50 × ATR dans le sens de la cassure avant qu'une clôture ne revienne dans la bande.
 - Sinon, classer l'événement comme non résolu à l'échéance. Le calcul se base sur les clôtures M1 pour éviter de supposer l'ordre intrabougie à partir des seuls OHLC.
 - Mesures : nombre d'événements, taux de rebond/cassure réussis, non-résolus, excursion favorable et défavorable en ATR, répartis par famille de zone, direction, session, année et catégorie de tendance.
 
